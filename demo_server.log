@@ -1,0 +1,47 @@
+ * Serving Flask app 'app'
+ * Debug mode: off
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on http://127.0.0.1:5000
+Press CTRL+C to quit
+127.0.0.1 - - [06/Apr/2026 19:00:13] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [06/Apr/2026 19:00:13] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [06/Apr/2026 19:00:14] "POST /demo/create-users HTTP/1.1" 200 -
+127.0.0.1 - - [06/Apr/2026 19:00:15] "POST /demo/run-matching HTTP/1.1" 200 -
+127.0.0.1 - - [06/Apr/2026 19:09:03] "GET /demo/login/1 HTTP/1.1" 302 -
+127.0.0.1 - - [06/Apr/2026 19:09:03] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [06/Apr/2026 19:09:04] "GET /static/style.css HTTP/1.1" 200 -
+127.0.0.1 - - [06/Apr/2026 19:10:42] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [06/Apr/2026 19:11:14] "GET /demo/login/1 HTTP/1.1" 302 -
+127.0.0.1 - - [06/Apr/2026 19:11:14] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [06/Apr/2026 19:11:14] "GET /static/style.css HTTP/1.1" 304 -
+127.0.0.1 - - [06/Apr/2026 19:14:30] "GET /demo/create-users HTTP/1.1" 405 -
+127.0.0.1 - - [06/Apr/2026 19:28:44] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [06/Apr/2026 19:28:44] "GET /static/landing.css HTTP/1.1" 304 -
+127.0.0.1 - - [06/Apr/2026 19:28:47] "GET /signup HTTP/1.1" 302 -
+127.0.0.1 - - [06/Apr/2026 19:28:47] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [06/Apr/2026 19:28:48] "GET /static/style.css HTTP/1.1" 304 -
+127.0.0.1 - - [06/Apr/2026 19:28:49] "POST /login HTTP/1.1" 302 -
+127.0.0.1 - - [06/Apr/2026 19:28:49] "GET /dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [06/Apr/2026 19:28:49] "GET /static/style.css HTTP/1.1" 304 -
+127.0.0.1 - - [06/Apr/2026 19:28:53] "GET /matches HTTP/1.1" 200 -
+127.0.0.1 - - [06/Apr/2026 19:28:53] "GET /static/style.css HTTP/1.1" 304 -
+127.0.0.1 - - [06/Apr/2026 19:29:43] "GET /demo HTTP/1.1" 404 -
+127.0.0.1 - - [06/Apr/2026 19:31:31] "GET /dem HTTP/1.1" 404 -
+127.0.0.1 - - [06/Apr/2026 19:31:39] "GET /demo/login/1 HTTP/1.1" 302 -
+127.0.0.1 - - [06/Apr/2026 19:31:39] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [06/Apr/2026 19:31:39] "GET /static/style.css HTTP/1.1" 304 -
+127.0.0.1 - - [06/Apr/2026 19:31:42] "GET /dem HTTP/1.1" 404 -
+127.0.0.1 - - [06/Apr/2026 19:31:58] "GET /demo HTTP/1.1" 404 -
+127.0.0.1 - - [06/Apr/2026 19:32:11] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [06/Apr/2026 19:32:24] "GET /demo HTTP/1.1" 404 -
+127.0.0.1 - - [06/Apr/2026 19:34:37] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [06/Apr/2026 19:34:55] "GET /demo HTTP/1.1" 404 -
+127.0.0.1 - - [06/Apr/2026 19:35:02] "GET /demo HTTP/1.1" 404 -
+127.0.0.1 - - [06/Apr/2026 19:35:05] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [06/Apr/2026 19:35:32] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [06/Apr/2026 19:35:32] "GET /static/landing.css HTTP/1.1" 304 -
+127.0.0.1 - - [06/Apr/2026 19:35:39] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [06/Apr/2026 19:35:45] "GET /demo HTTP/1.1" 404 -
+127.0.0.1 - - [06/Apr/2026 19:35:50] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [06/Apr/2026 19:35:50] "GET /static/landing.css HTTP/1.1" 304 -
+127.0.0.1 - - [06/Apr/2026 19:35:57] "GET /demo HTTP/1.1" 404 -

@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dashboard | NestLink</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    .dashboard-body {
+      min-height: 100vh;
+      background: linear-gradient(160deg, #f0f4ff 0%, #f8fafc 45%, #eef2ff 100%);
+    }
+    .dashboard-wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 28px 22px 56px;
+    }
+    .dashboard-hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: 20px;
+      padding: 36px 32px 40px;
+      background: linear-gradient(135deg, #1e40af 0%, #2563eb 42%, #0ea5e9 100%);
+      color: #fff;
+      box-shadow: 0 24px 48px rgba(37, 99, 235, 0.35);
+    }
+    .dashboard-hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 85% 20%, rgba(255,255,255,.18) 0%, transparent 45%);
+      pointer-events: none;
+    }
+    .dashboard-hero > * { position: relative; z-index: 1; }
+    .dashboard-eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0.85;
+      margin: 0 0 10px;
+    }
+    .dashboard-hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(1.65rem, 4vw, 2.1rem);
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .dashboard-lead {
+      margin: 0 0 24px;
+      font-size: 1.05rem;
+      line-height: 1.55;
+      opacity: 0.92;
+      max-width: 36ch;
+    }
+    .dashboard-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    .dashboard-actions a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 15px;
+      border-radius: 12px;
+      padding: 14px 22px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .dashboard-actions a:hover { transform: translateY(-1px); }
+    .btn-dash-primary {
+      background: #fff;
+      color: #1e40af;
+      box-shadow: 0 8px 24px rgba(0,0,0,.12);
+    }
+    .btn-dash-primary:hover { box-shadow: 0 12px 28px rgba(0,0,0,.18); }
+    .btn-dash-ghost {
+      background: rgba(255,255,255,.14);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,.45);
+    }
+    .btn-dash-ghost:hover { background: rgba(255,255,255,.22); }
+    .dashboard-note {
+      margin-top: 18px;
+      font-size: 13px;
+      opacity: 0.88;
+    }
+    .dashboard-panel {
+      margin-top: 28px;
+      background: #fff;
+      border-radius: 16px;
+      padding: 22px 24px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+    .dashboard-panel h2 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      color: #0f172a;
+    }
+    .dashboard-panel p {
+      margin: 0 0 16px;
+      font-size: 14px;
+      color: #64748b;
+      line-height: 1.5;
+    }
+    .dashboard-panel a.tile-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      color: #2563eb;
+      text-decoration: none;
+      font-size: 15px;
+    }
+    .dashboard-panel a.tile-link:hover { text-decoration: underline; }
+    .dashboard-flash {
+      margin-bottom: 20px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+    }
+    .dashboard-flash.success { background: #dcfce7; color: #166534; }
+    .dashboard-flash.error { background: #fee2e2; color: #991b1b; }
+    .dashboard-foot {
+      margin-top: 28px;
+      text-align: center;
+      font-size: 13px;
+      color: #94a3b8;
+    }
+    .dashboard-foot a {
+      color: #64748b;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .dashboard-foot a:hover { color: #2563eb; }
+    .dashboard-match-list {
+      display: grid;
+      gap: 14px;
+      margin-top: 18px;
+    }
+    .dashboard-match-item {
+      border: 1px solid #dbeafe;
+      border-radius: 14px;
+      padding: 16px 18px;
+      background: linear-gradient(180deg, #f8fbff 0%, #eff6ff 100%);
+    }
+    .dashboard-match-item.best {
+      border-color: #2563eb;
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.14);
+    }
+    .dashboard-match-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+    .dashboard-match-top h3 {
+      margin: 0;
+      font-size: 1rem;
+      color: #0f172a;
+    }
+    .dashboard-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+    .dashboard-match-meta {
+      margin: 10px 0 0;
+      color: #475569;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+
+<body class="body-default dashboard-body">
+
+{% include 'includes/app_nav.html' %}
+
+<main class="dashboard-wrap">
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <p class="dashboard-flash {{ category }}">{{ message }}</p>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <section class="dashboard-hero">
+    <p class="dashboard-eyebrow">NestLink</p>
+    <h1>Welcome back, {{ active_user_name }}</h1>
+    {% if has_profile %}
+      <p style="margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;">
+        {% if is_verified %}Verified profile{% else %}Verification pending{% endif %}
+      </p>
+    {% endif %}
+    <p class="dashboard-lead">
+      {% if has_profile %}
+        You’re set up. Find compatible roommates in your city, then say hello in Messages.
+      {% else %}
+        Add your lifestyle preferences once — we’ll match you with people who fit your rhythm.
+      {% endif %}
+    </p>
+    <div class="dashboard-actions">
+      {% if has_profile %}
+        <a class="btn-dash-primary" href="{{ url_for('matches') }}">Auto recommendations</a>
+        <a class="btn-dash-ghost" href="{{ url_for('manual_search') }}">Manual search</a>
+        <a class="btn-dash-ghost" href="{{ url_for('connections') }}">Connections</a>
+      {% else %}
+        <a class="btn-dash-primary" href="{{ url_for('profile_page') }}">Complete your profile</a>
+      {% endif %}
+      <a class="btn-dash-ghost" href="{{ url_for('home') }}">Visit homepage</a>
+    </div>
+    <p class="dashboard-note">Use Auto for smart recommendations, or Manual Search for filters like profession, cleanliness, and rent.</p>
+  </section>
+
+  {% if has_profile %}
+  <section class="dashboard-panel">
+    <h2>Roommate preferences</h2>
+    <p>Profile strength: <strong>{{ profile_completion }}%</strong>. Add lifestyle details like work mode, pets, food preference, and move-in timing to get sharper recommendations.</p>
+    <p>Incoming requests: <strong>{{ incoming_connection_count }}</strong>. Accepted connections: <strong>{{ accepted_connection_count }}</strong>.</p>
+    <p>Age, city, budget, sleep schedule, and cleanliness — used only for matching.</p>
+    <a class="tile-link" href="{{ url_for('profile_page') }}">Edit preferences →</a>
+  </section>
+  <section class="dashboard-panel">
+    <h2>Matched Users</h2>
+    {% if matched_users %}
+      <p>Your strongest roommate suggestions are ready below. The first card is the best match right now.</p>
+      <div class="dashboard-match-list">
+        {% for match in matched_users %}
+          <article class="dashboard-match-item {% if loop.first %}best{% endif %}">
+            <div class="dashboard-match-top">
+              <h3>{{ match.name }}</h3>
+              {% if loop.first %}
+                <span class="dashboard-badge">Best match</span>
+              {% else %}
+                <span class="dashboard-badge" style="background:#e2e8f0;color:#334155;">{{ match.score }}% fit</span>
+              {% endif %}
+            </div>
+            <p class="dashboard-match-meta">{{ match.city }} | Rs {{ match.budget }} | {{ match.cleanliness }} | {{ match.sleep_time }}</p>
+            {% if match.why %}
+              <p class="dashboard-match-meta">Why this match: {{ match.why|join(', ') }}</p>
+            {% endif %}
+          </article>
+        {% endfor %}
+      </div>
+      <p style="margin-top:16px;"><a class="tile-link" href="{{ url_for('matches') }}">Open full match list</a></p>
+    {% else %}
+      <p>No matched users yet. Complete your profile and the system will populate roommate suggestions automatically.</p>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <p class="dashboard-foot">
+    <a href="{{ url_for('feedback') }}">Send feedback</a>
+  </p>
+</main>
+
+</body>
+</html>

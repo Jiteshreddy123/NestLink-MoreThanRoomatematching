@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Messages | NestLink</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    .page { max-width: 640px; margin: 0 auto; padding: 32px 24px 60px; }
+    .conv {
+      display: block;
+      background: #fff;
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: 0 4px 14px rgba(0,0,0,.06);
+      border: 1px solid #e5e7eb;
+    }
+    .conv:hover { border-color: #2563eb; }
+    .conv h3 { margin: 0 0 6px; font-size: 17px; }
+    .conv .preview { margin: 0; font-size: 14px; color: #64748b; }
+    .conv .meta { margin-top: 8px; font-size: 12px; color: #94a3b8; }
+    .empty { color: #64748b; padding: 24px 0; }
+  </style>
+</head>
+<body class="body-default">
+{% include 'includes/app_nav.html' %}
+
+<div class="page">
+  <h2>Messages</h2>
+  <p style="color:#64748b;margin-bottom:24px;">Chats with people you’ve matched (same city).</p>
+
+  {% for c in conversations %}
+    <a class="conv" href="{{ url_for('chat_thread', partner_id=c.partner_id) }}">
+      <h3>{{ c.partner_name }}</h3>
+      {% if c.last_body %}
+        <p class="preview">{{ c.last_body[:120] }}{% if c.last_body|length > 120 %}…{% endif %}</p>
+        <p class="meta">{{ c.last_at }}</p>
+      {% else %}
+        <p class="preview">No messages yet — say hello</p>
+      {% endif %}
+    </a>
+  {% else %}
+    <p class="empty">No conversations yet. Open <a href="{{ url_for('matches') }}">Matches</a> and message someone you’re compatible with.</p>
+  {% endfor %}
+</div>
+</body>
+</html>

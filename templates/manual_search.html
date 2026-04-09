@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Manual Search | NestLink</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    .page { max-width: 980px; margin: 0 auto; padding: 24px 18px 48px; }
+    .panel {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+    label { font-size: 13px; color: #475569; font-weight: 600; }
+    input, select {
+      width: 100%;
+      box-sizing: border-box;
+      margin-top: 6px;
+      padding: 10px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .actions { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+    .btn { border: none; border-radius: 8px; padding: 10px 14px; text-decoration: none; font-weight: 600; }
+    .btn.primary { background: #2563eb; color: #fff; }
+    .btn.muted { background: #e2e8f0; color: #0f172a; }
+    .results .card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .meta { color: #64748b; font-size: 14px; margin: 0 0 6px; }
+  </style>
+</head>
+<body class="body-default">
+{% include 'includes/app_nav.html' %}
+
+<div class="page">
+  <h2>Manual roommate search</h2>
+  <p class="meta">Use quick text (example: <em>doctor, very clean, rent 10000</em>) and/or exact filters.</p>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <p style="padding:10px 12px;border-radius:8px;{% if category=='success' %}background:#dcfce7;color:#166534;{% else %}background:#fee2e2;color:#991b1b;{% endif %}">{{ message }}</p>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <form class="panel" method="get" action="{{ url_for('manual_search') }}">
+    <div class="grid">
+      <div style="grid-column: 1 / -1;">
+        <label for="q">Smart query</label>
+        <input id="q" name="q" value="{{ form_values.q }}" placeholder="doctor, clean, rent 10000" />
+      </div>
+      <div>
+        <label for="keyword">Profession / keyword</label>
+        <input id="keyword" name="keyword" value="{{ form_values.keyword }}" placeholder="doctor" />
+      </div>
+      <div>
+        <label for="city">City</label>
+        <input id="city" name="city" value="{{ form_values.city }}" placeholder="Bangalore" />
+      </div>
+      <div>
+        <label for="min_budget">Min rent</label>
+        <input id="min_budget" name="min_budget" type="number" min="0" value="{{ form_values.min_budget }}" />
+      </div>
+      <div>
+        <label for="max_budget">Max rent</label>
+        <input id="max_budget" name="max_budget" type="number" min="0" value="{{ form_values.max_budget }}" />
+      </div>
+      <div>
+        <label for="cleanliness">Cleanliness</label>
+        <select id="cleanliness" name="cleanliness">
+          <option value="">Any</option>
+          <option value="Very Clean" {% if form_values.cleanliness=='Very Clean' %}selected{% endif %}>Very Clean</option>
+          <option value="Average" {% if form_values.cleanliness=='Average' %}selected{% endif %}>Average</option>
+          <option value="Messy" {% if form_values.cleanliness=='Messy' %}selected{% endif %}>Messy</option>
+        </select>
+      </div>
+      <div>
+        <label for="sleep_time">Sleep</label>
+        <select id="sleep_time" name="sleep_time">
+          <option value="">Any</option>
+          <option value="Early sleeper" {% if form_values.sleep_time=='Early sleeper' %}selected{% endif %}>Early sleeper</option>
+          <option value="Night owl" {% if form_values.sleep_time=='Night owl' %}selected{% endif %}>Night owl</option>
+        </select>
+      </div>
+      <div>
+        <label for="work_mode">Work mode</label>
+        <select id="work_mode" name="work_mode">
+          <option value="">Any</option>
+          <option value="Student" {% if form_values.work_mode=='Student' %}selected{% endif %}>Student</option>
+          <option value="Remote" {% if form_values.work_mode=='Remote' %}selected{% endif %}>Remote</option>
+          <option value="Hybrid" {% if form_values.work_mode=='Hybrid' %}selected{% endif %}>Hybrid</option>
+          <option value="On-site" {% if form_values.work_mode=='On-site' %}selected{% endif %}>On-site</option>
+        </select>
+      </div>
+      <div>
+        <label for="smoking">Smoking</label>
+        <select id="smoking" name="smoking">
+          <option value="">Any</option>
+          <option value="No" {% if form_values.smoking=='No' %}selected{% endif %}>No</option>
+          <option value="Sometimes" {% if form_values.smoking=='Sometimes' %}selected{% endif %}>Sometimes</option>
+          <option value="Yes" {% if form_values.smoking=='Yes' %}selected{% endif %}>Yes</option>
+        </select>
+      </div>
+      <div>
+        <label for="pets">Pets</label>
+        <select id="pets" name="pets">
+          <option value="">Any</option>
+          <option value="No" {% if form_values.pets=='No' %}selected{% endif %}>No pets</option>
+          <option value="Sometimes" {% if form_values.pets=='Sometimes' %}selected{% endif %}>Open to pets</option>
+          <option value="Yes" {% if form_values.pets=='Yes' %}selected{% endif %}>Have or want pets</option>
+        </select>
+      </div>
+      <div>
+        <label for="same_city_only">Scope</label>
+        <select id="same_city_only" name="same_city_only">
+          <option value="1" {% if form_values.same_city_only %}selected{% endif %}>Prefer my city by default</option>
+          <option value="0" {% if not form_values.same_city_only %}selected{% endif %}>Search all cities</option>
+        </select>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn primary" type="submit">Search manually</button>
+      <a class="btn muted" href="{{ url_for('manual_search') }}">Reset</a>
+      <a class="btn muted" href="{{ url_for('matches') }}">Auto matches</a>
+    </div>
+  </form>
+
+  <div class="results">
+    {% for r in results %}
+      <div class="card">
+        <h3 style="margin:0 0 10px;">
+          {{ r.name }}
+          {% if r.verified %}
+            <span style="font-size:12px;background:#dcfce7;color:#166534;padding:4px 8px;border-radius:999px;vertical-align:middle;">Verified</span>
+          {% endif %}
+        </h3>
+        <p class="meta">Profession: {{ r.profession if r.profession else 'Not specified' }}</p>
+        <p class="meta">Work: {{ r.work_mode if r.work_mode else 'Not specified' }} · Smoking: {{ r.smoking if r.smoking else 'Not specified' }} · Pets: {{ r.pets if r.pets else 'Not specified' }}</p>
+        <p class="meta">City: {{ r.city }} · Rent: ₹{{ r.budget }} · Age: {{ r.age }}</p>
+        <p class="meta">Sleep: {{ r.sleep }} · Cleanliness: {{ r.cleanliness }}</p>
+        <div class="actions">
+          <a href="{{ url_for('chat_thread', partner_id=r.partner_id) }}" class="btn primary">Message</a>
+          {% if r.connection_status == 'connected' %}
+            <a href="{{ url_for('connections') }}" class="btn muted">View connection</a>
+          {% elif r.connection_status == 'outgoing' %}
+            <span class="meta" style="margin:0;">Connection request sent</span>
+          {% elif r.connection_status == 'incoming' %}
+            <form method="post" action="{{ url_for('send_connection_request', partner_id=r.partner_id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <button class="btn primary" type="submit" style="background:#047857;">Accept connection</button>
+            </form>
+          {% else %}
+            <form method="post" action="{{ url_for('send_connection_request', partner_id=r.partner_id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <button class="btn primary" type="submit" style="background:#0f766e;">Connect families</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    {% else %}
+      <p class="meta">No results found. Try fewer filters or adjust city/rent range.</p>
+    {% endfor %}
+  </div>
+</div>
+</body>
+</html>

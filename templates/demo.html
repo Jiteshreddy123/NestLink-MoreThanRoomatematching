@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo Launcher | NestLink</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    .demo-page { max-width: 760px; margin: 0 auto; padding: 32px 20px 60px; }
+    .demo-hero {
+      background: linear-gradient(135deg, #0f172a, #1d4ed8 55%, #0f766e);
+      color: #fff;
+      border-radius: 22px;
+      padding: 28px;
+      box-shadow: 0 22px 48px rgba(15, 23, 42, 0.22);
+    }
+    .demo-card {
+      margin-top: 20px;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+    .demo-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    button.demo-btn, a.demo-btn {
+      border: none;
+      border-radius: 12px;
+      background: #2563eb;
+      color: #fff;
+      padding: 14px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    button.demo-btn.secondary, a.demo-btn.secondary { background: #0f766e; }
+    button.demo-btn.ghost, a.demo-btn.ghost {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+    .demo-status {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 14px;
+      white-space: pre-wrap;
+    }
+    .demo-users {
+      display: grid;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .demo-user {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px;
+      background: #f8fafc;
+    }
+    .demo-user strong { display: block; margin-bottom: 6px; }
+    .demo-user-label {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body class="body-default">
+{% include 'includes/app_nav.html' %}
+
+<main class="demo-page">
+  <section class="demo-hero">
+    <p style="margin:0 0 8px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;">Demo Control</p>
+    <h1 style="margin:0 0 10px;">Launch a clean 3-user demo run</h1>
+    <p style="margin:0;max-width:60ch;line-height:1.6;">This creates three unique demo users with timestamped emails, runs subset-only matching, and opens each user in a separate browser tab without disturbing existing data.</p>
+  </section>
+
+  <section class="demo-card">
+    <h2 style="margin:0;">Demo Launcher</h2>
+    <p style="margin:8px 0 0;color:#64748b;">Use Start Demo first, then open the three users in separate tabs.</p>
+
+    <div class="demo-actions">
+      <button class="demo-btn" type="button" onclick="startDemo()">Start Demo</button>
+      <button class="demo-btn ghost" type="button" onclick="openAllUsers()">Open All Tabs</button>
+    </div>
+
+    <div id="demo-status" class="demo-status">No demo started yet.</div>
+    <div id="demo-users" class="demo-users"></div>
+  </section>
+</main>
+
+<script>
+  let demoUrls = {{ (last_demo_launch.get('urls', []) if last_demo_launch else [])|tojson }};
+  let demoUsers = {{ (last_demo_launch.get('users', []) if last_demo_launch else [])|tojson }};
+
+  demoUrls = Array.isArray(demoUrls) ? demoUrls : [];
+  demoUsers = Array.isArray(demoUsers) ? demoUsers : [];
+
+  function renderUsers() {
+    const container = document.getElementById("demo-users");
+    if (!demoUsers.length) {
+      container.innerHTML = "";
+      return;
+    }
+    const labels = [
+      "User A (Should Match)",
+      "User B (Should Match)",
+      "User C (No Match)"
+    ];
+    container.innerHTML = demoUsers.map((user, index) => `
+      <div class="demo-user">
+        <div class="demo-user-label">${labels[index] || `User ${String.fromCharCode(65 + index)}`}</div>
+        <strong>${user.name}</strong>
+        <div>ID: ${user.id}</div>
+        <div>Email: ${user.email}</div>
+        <div style="margin-top:12px;">
+          <a class="demo-btn secondary" href="${demoUrls[index] || '#'}" target="_blank" rel="noopener" ${demoUrls[index] ? "" : 'aria-disabled="true"'}>Open ${labels[index] || `User ${String.fromCharCode(65 + index)}`}</a>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function setStatus(text) {
+    document.getElementById("demo-status").textContent = text;
+  }
+
+  async function startDemo() {
+    setStatus("Creating unique demo users and running matching...");
+    try {
+      const response = await fetch("{{ url_for('demo_start') }}", { method: "POST" });
+      const data = await response.json();
+      if (!response.ok) {
+        setStatus(data.message || "Demo start failed.");
+        return;
+      }
+      demoUrls = Array.isArray(data.urls) ? data.urls : [];
+      demoUsers = Array.isArray(data.users) ? data.users : [];
+      renderUsers();
+      setStatus(
+        `Demo ready.\nUser A ID: ${data.user_a_id}\nUser B ID: ${data.user_b_id}\nUser C ID: ${data.user_c_id}`
+      );
+    } catch (error) {
+      setStatus("Demo start failed. Please refresh and try again.");
+      console.error("Demo start failed", error);
+    }
+  }
+
+  function openUser(index) {
+    if (!demoUrls.length || !demoUrls[index]) {
+      setStatus("Start the demo first so fresh URLs can be generated.");
+      return;
+    }
+    window.open(demoUrls[index], "_blank", "noopener");
+  }
+
+  function openAllUsers() {
+    if (!demoUrls.length) {
+      setStatus("Start the demo first so fresh URLs can be generated.");
+      return;
+    }
+    demoUrls.forEach((url, index) => {
+      setTimeout(() => window.open(url, "_blank", "noopener"), index * 250);
+    });
+  }
+
+  renderUsers();
+  if (demoUrls.length && demoUsers.length) {
+    setStatus("A previous demo run is available. You can open its tabs or start a fresh run.");
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,204 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Profile | NestLink</title>
+  <style>
+    body {
+      font-family: system-ui;
+      background: linear-gradient(140deg, #dbeafe 0%, #eff6ff 38%, #e0f2fe 100%);
+      min-height: 100vh;
+      margin: 0;
+      padding: 28px 16px;
+    }
+    .card {
+      background: white;
+      padding: 28px;
+      width: min(760px, 100%);
+      margin: 0 auto;
+      border-radius: 18px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.14);
+    }
+    h2 { margin: 0 0 6px; }
+    .lead { margin: 0 0 20px; color: #64748b; line-height: 1.5; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      box-sizing: border-box;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 16px;
+      border: none;
+      background: #2563eb;
+      color: white;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button:hover { background: #1d4ed8; }
+  </style>
+</head>
+<body>
+<div class="card">
+  <p style="text-align:center;margin:0 0 12px;font-size:13px;">
+    <a href="{{ url_for('account') }}">Account</a>
+    &middot; <a href="{{ url_for('dashboard') }}">Dashboard</a>
+    &middot; <a href="{{ url_for('messages_inbox') }}">Messages</a>
+  </p>
+  <h2>Roommate preferences</h2>
+  <p class="lead">Add your basics plus a few lifestyle details so recommendations can feel more personal and easier to trust.</p>
+  {% if profile and profile.id_verified %}
+    <p style="margin:0 0 16px;padding:12px 14px;border-radius:10px;background:#dcfce7;color:#166534;font-size:14px;">
+      Verified profile: your government ID and parent contact details are on file.
+    </p>
+  {% endif %}
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <p style="padding:10px;border-radius:8px;margin-bottom:12px;font-size:14px;{% if category == 'success' %}background:#dcfce7;color:#166534;{% else %}background:#fee2e2;color:#991b1b;{% endif %}">{{ message }}</p>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <form action="{{ url_for('save_profile') }}" method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+    <div class="grid">
+      <div>
+        <label for="age">Age</label>
+        <input id="age" type="number" name="age" value="{{ profile.age if profile else '' }}" required>
+      </div>
+      <div>
+        <label for="city">City</label>
+        <input id="city" type="text" name="city" value="{{ profile.city if profile else '' }}" required>
+      </div>
+      <div>
+        <label for="budget">Monthly budget</label>
+        <input id="budget" type="number" name="budget" value="{{ profile.budget if profile else '' }}" required>
+      </div>
+      <div>
+        <label for="profession">Profession</label>
+        <input id="profession" type="text" name="profession" placeholder="Doctor, Engineer, Designer" value="{{ profile.profession if profile else '' }}">
+      </div>
+      <div>
+        <label for="sleep_time">Sleep routine</label>
+        <select id="sleep_time" name="sleep_time" required>
+          <option value="">Select</option>
+          <option value="Early sleeper" {% if profile and profile.sleep_time == 'Early sleeper' %}selected{% endif %}>Early sleeper</option>
+          <option value="Night owl" {% if profile and profile.sleep_time == 'Night owl' %}selected{% endif %}>Night owl</option>
+        </select>
+      </div>
+      <div>
+        <label for="cleanliness">Cleanliness</label>
+        <select id="cleanliness" name="cleanliness" required>
+          <option value="">Select</option>
+          <option value="Very Clean" {% if profile and profile.cleanliness == 'Very Clean' %}selected{% endif %}>Very Clean</option>
+          <option value="Average" {% if profile and profile.cleanliness == 'Average' %}selected{% endif %}>Average</option>
+          <option value="Messy" {% if profile and profile.cleanliness == 'Messy' %}selected{% endif %}>Messy</option>
+        </select>
+      </div>
+      <div>
+        <label for="work_mode">Work or study style</label>
+        <select id="work_mode" name="work_mode">
+          <option value="">Prefer not to say</option>
+          <option value="Student" {% if profile and profile.work_mode == 'Student' %}selected{% endif %}>Student</option>
+          <option value="Remote" {% if profile and profile.work_mode == 'Remote' %}selected{% endif %}>Remote</option>
+          <option value="Hybrid" {% if profile and profile.work_mode == 'Hybrid' %}selected{% endif %}>Hybrid</option>
+          <option value="On-site" {% if profile and profile.work_mode == 'On-site' %}selected{% endif %}>On-site</option>
+        </select>
+      </div>
+      <div>
+        <label for="food_preference">Food preference</label>
+        <select id="food_preference" name="food_preference">
+          <option value="">Prefer not to say</option>
+          <option value="Vegetarian" {% if profile and profile.food_preference == 'Vegetarian' %}selected{% endif %}>Vegetarian</option>
+          <option value="Eggetarian" {% if profile and profile.food_preference == 'Eggetarian' %}selected{% endif %}>Eggetarian</option>
+          <option value="Non-vegetarian" {% if profile and profile.food_preference == 'Non-vegetarian' %}selected{% endif %}>Non-vegetarian</option>
+        </select>
+      </div>
+      <div>
+        <label for="smoking">Smoking</label>
+        <select id="smoking" name="smoking">
+          <option value="">Prefer not to say</option>
+          <option value="No" {% if profile and profile.smoking == 'No' %}selected{% endif %}>No</option>
+          <option value="Sometimes" {% if profile and profile.smoking == 'Sometimes' %}selected{% endif %}>Sometimes</option>
+          <option value="Yes" {% if profile and profile.smoking == 'Yes' %}selected{% endif %}>Yes</option>
+        </select>
+      </div>
+      <div>
+        <label for="pets">Pets</label>
+        <select id="pets" name="pets">
+          <option value="">Prefer not to say</option>
+          <option value="No" {% if profile and profile.pets == 'No' %}selected{% endif %}>No pets</option>
+          <option value="Sometimes" {% if profile and profile.pets == 'Sometimes' %}selected{% endif %}>Open to pets</option>
+          <option value="Yes" {% if profile and profile.pets == 'Yes' %}selected{% endif %}>Have or want pets</option>
+        </select>
+      </div>
+      <div>
+        <label for="noise_tolerance">Home vibe</label>
+        <select id="noise_tolerance" name="noise_tolerance">
+          <option value="">Prefer not to say</option>
+          <option value="Quiet" {% if profile and profile.noise_tolerance == 'Quiet' %}selected{% endif %}>Quiet</option>
+          <option value="Balanced" {% if profile and profile.noise_tolerance == 'Balanced' %}selected{% endif %}>Balanced</option>
+          <option value="Social" {% if profile and profile.noise_tolerance == 'Social' %}selected{% endif %}>Social</option>
+        </select>
+      </div>
+      <div>
+        <label for="move_in_month">Move-in timing</label>
+        <select id="move_in_month" name="move_in_month">
+          <option value="">Prefer not to say</option>
+          <option value="Immediately" {% if profile and profile.move_in_month == 'Immediately' %}selected{% endif %}>Immediately</option>
+          <option value="Within 2 weeks" {% if profile and profile.move_in_month == 'Within 2 weeks' %}selected{% endif %}>Within 2 weeks</option>
+          <option value="Next month" {% if profile and profile.move_in_month == 'Next month' %}selected{% endif %}>Next month</option>
+          <option value="Flexible" {% if profile and profile.move_in_month == 'Flexible' %}selected{% endif %}>Flexible</option>
+        </select>
+      </div>
+      <div>
+        <label for="govt_id_type">Government ID type</label>
+        <select id="govt_id_type" name="govt_id_type">
+          <option value="">Select ID type</option>
+          <option value="Aadhaar" {% if profile and profile.govt_id_type == 'Aadhaar' %}selected{% endif %}>Aadhaar</option>
+          <option value="PAN" {% if profile and profile.govt_id_type == 'PAN' %}selected{% endif %}>PAN</option>
+          <option value="Passport" {% if profile and profile.govt_id_type == 'Passport' %}selected{% endif %}>Passport</option>
+          <option value="Driving Licence" {% if profile and profile.govt_id_type == 'Driving Licence' %}selected{% endif %}>Driving Licence</option>
+          <option value="Voter ID" {% if profile and profile.govt_id_type == 'Voter ID' %}selected{% endif %}>Voter ID</option>
+        </select>
+      </div>
+      <div>
+        <label for="govt_id_number">Government ID number</label>
+        <input id="govt_id_number" type="text" name="govt_id_number" value="{{ profile.govt_id_number if profile else '' }}" placeholder="Enter ID number for verification">
+      </div>
+      <div>
+        <label for="parent_name">Parent or guardian name</label>
+        <input id="parent_name" type="text" name="parent_name" value="{{ profile.parent_name if profile else '' }}" required>
+      </div>
+      <div>
+        <label for="parent_phone">Parent or guardian phone</label>
+        <input id="parent_phone" type="tel" name="parent_phone" value="{{ profile.parent_phone if profile else '' }}" required placeholder="+91 98xxxxxxx">
+      </div>
+    </div>
+
+    <button type="submit">Save Profile</button>
+  </form>
+</div>
+</body>
+</html>
+

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="NestLink — find compatible roommates by city, budget, and lifestyle. Smart matching for peaceful co-living." />
+  <title>NestLink — Roommates who actually fit your life</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='landing.css') }}">
+</head>
+<body class="landing">
+
+<header class="landing-nav" id="top">
+  <a class="landing-nav__brand" href="{{ url_for('home') }}">
+    <span class="landing-nav__mark" aria-hidden="true">⌂</span>
+    NestLink
+  </a>
+  <nav class="landing-nav__links" aria-label="Main">
+    <a class="landing-nav__link-muted" href="#features">Features</a>
+    <a class="landing-nav__link-muted" href="#how">How it works</a>
+    <a class="landing-nav__link-muted" href="{{ url_for('login') }}">Log in</a>
+    <a class="landing-nav__cta landing-btn" href="{{ url_for('signup') }}" style="padding:12px 22px;font-size:15px;">Get started</a>
+  </nav>
+</header>
+
+<section class="landing-hero" aria-labelledby="hero-title">
+  <div class="landing-hero__bg" aria-hidden="true"></div>
+  <div class="landing-hero__grid" aria-hidden="true"></div>
+  <div class="landing-hero__orb landing-hero__orb--1" aria-hidden="true"></div>
+  <div class="landing-hero__orb landing-hero__orb--2" aria-hidden="true"></div>
+
+  <div class="landing-hero__inner">
+    <p class="landing-badge">
+      <span class="landing-badge__dot" aria-hidden="true"></span>
+      Smart roommate matching
+    </p>
+    <h1 id="hero-title">
+      Find your <span class="landing-hero__gradient">people</span>—not just a room
+    </h1>
+    <p class="landing-hero__lead">
+      NestLink matches you with roommates in your city using lifestyle signals: sleep schedule,
+      cleanliness, budget, and age—then helps you start the conversation safely.
+    </p>
+    <div class="landing-hero__actions">
+      <a class="landing-btn landing-btn--primary" href="{{ url_for('signup') }}">
+        Create free account
+        <span aria-hidden="true">→</span>
+      </a>
+      <a class="landing-btn landing-btn--ghost" href="#how">See how it works</a>
+    </div>
+    <div class="landing-hero__stats" role="presentation">
+      <div class="landing-stat">
+        <div class="landing-stat__num">4+</div>
+        <div class="landing-stat__label">Lifestyle signals</div>
+        <small>per match</small>
+      </div>
+      <div class="landing-stat">
+        <div class="landing-stat__num">100%</div>
+        <div class="landing-stat__label">Same-city pool</div>
+        <small>for local search</small>
+      </div>
+      <div class="landing-stat">
+        <div class="landing-stat__num">In-app</div>
+        <div class="landing-stat__label">Messaging</div>
+        <small>after you match</small>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="landing-section landing-section--tint" id="features" aria-labelledby="features-title">
+  <div class="landing-container">
+    <header class="landing-section__head">
+      <p class="landing-section__eyebrow">Why NestLink</p>
+      <h2 class="landing-section__title" id="features-title">Built for real shared living</h2>
+      <p class="landing-section__sub">
+        Less guesswork, fewer awkward surprises—compatibility you can see before you message.
+      </p>
+    </header>
+    <div class="landing-features">
+      <article class="landing-feature">
+        <div class="landing-feature__icon" aria-hidden="true">◎</div>
+        <h3>Smart lifestyle match</h3>
+        <p>Scores combine budget fit, sleep rhythm, cleanliness, and age—so similar routines rise to the top.</p>
+      </article>
+      <article class="landing-feature">
+        <div class="landing-feature__icon" aria-hidden="true">📍</div>
+        <h3>City-first discovery</h3>
+        <p>We only surface people in your city (normalized matching), so every intro is realistically actionable.</p>
+      </article>
+      <article class="landing-feature">
+        <div class="landing-feature__icon" aria-hidden="true">🔒</div>
+        <h3>Secure accounts</h3>
+        <p>Hashed passwords, CSRF-protected forms, and session hardening options for production deployments.</p>
+      </article>
+      <article class="landing-feature">
+        <div class="landing-feature__icon" aria-hidden="true">💬</div>
+        <h3>Chat on your terms</h3>
+        <p>Message matches in-app when you’re ready—no phone number required to explore a fit.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="landing-section" id="how" aria-labelledby="how-title">
+  <div class="landing-container">
+    <header class="landing-section__head">
+      <p class="landing-section__eyebrow">Simple path</p>
+      <h2 class="landing-section__title" id="how-title">Four steps to your next home</h2>
+      <p class="landing-section__sub">From signup to first message in minutes.</p>
+    </header>
+    <div class="landing-steps">
+      <div class="landing-step">
+        <div class="landing-step__num">1</div>
+        <strong>Sign up</strong>
+        <span>Create a NestLink account with your email—quick and private.</span>
+      </div>
+      <div class="landing-step">
+        <div class="landing-step__num">2</div>
+        <strong>Set preferences</strong>
+        <span>Tell us city, budget, sleep habits, and how you keep shared spaces.</span>
+      </div>
+      <div class="landing-step">
+        <div class="landing-step__num">3</div>
+        <strong>Review matches</strong>
+        <span>See ranked compatibility and budget fit at a glance.</span>
+      </div>
+      <div class="landing-step">
+        <div class="landing-step__num">4</div>
+        <strong>Message &amp; meet</strong>
+        <span>Chat in-app, then meet in public when you’re comfortable.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="landing-section landing-section--tint" aria-labelledby="preview-title">
+  <div class="landing-container">
+    <header class="landing-section__head">
+      <p class="landing-section__eyebrow">Illustrative examples</p>
+      <h2 class="landing-section__title" id="preview-title">What a match can look like</h2>
+      <p class="landing-section__sub">Sample cards—your real matches depend on who’s in your city.</p>
+    </header>
+    <div class="landing-preview">
+      <article class="landing-person">
+        <div class="landing-person__avatar" aria-hidden="true">RS</div>
+        <h3>Rahul Sharma</h3>
+        <div class="landing-person__tags">
+          <span class="landing-tag">Bangalore</span>
+          <span class="landing-tag">Night owl</span>
+          <span class="landing-tag landing-tag--accent">92% lifestyle</span>
+        </div>
+        <div class="landing-person__score">92<small>Strong budget fit</small></div>
+      </article>
+      <article class="landing-person">
+        <div class="landing-person__avatar" aria-hidden="true">AV</div>
+        <h3>Anjali Verma</h3>
+        <div class="landing-person__tags">
+          <span class="landing-tag">Bangalore</span>
+          <span class="landing-tag">Early sleeper</span>
+          <span class="landing-tag landing-tag--accent">89% lifestyle</span>
+        </div>
+        <div class="landing-person__score">89<small>Compatible budget</small></div>
+      </article>
+      <article class="landing-person">
+        <div class="landing-person__avatar" aria-hidden="true">KP</div>
+        <h3>Kiran Patel</h3>
+        <div class="landing-person__tags">
+          <span class="landing-tag">Bangalore</span>
+          <span class="landing-tag">Very clean</span>
+          <span class="landing-tag landing-tag--accent">87% lifestyle</span>
+        </div>
+        <div class="landing-person__score">87<small>Compatible budget</small></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="landing-section landing-section--dark" aria-labelledby="trust-title">
+  <div class="landing-container">
+    <div class="landing-trust">
+      <h2 id="trust-title">Trust &amp; safety, without the fluff</h2>
+      <p>
+        Use in-app feedback if something feels off. Always meet new roommates in public first,
+        verify listings yourself, and never share banking details before you’re sure.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="landing-section landing-section--dark" style="padding-top:0;" aria-labelledby="reviews-title">
+  <div class="landing-container">
+    <header class="landing-section__head">
+      <p class="landing-section__eyebrow">Voices</p>
+      <h2 class="landing-section__title" id="reviews-title">What early users say</h2>
+      <p class="landing-section__sub">Illustrative quotes—inspired by the co-living journey.</p>
+    </header>
+    <div class="landing-quotes">
+      <blockquote class="landing-quote">
+        <p class="landing-quote__stars" aria-label="5 stars">★★★★★</p>
+        <p>“Finally saw <em>why</em> someone was a match before I messaged. Saved me a week of bad fits.”</p>
+        <footer>
+          <div class="landing-quote__face" aria-hidden="true">M</div>
+          <cite>Meera K.<span>Bangalore</span></cite>
+        </footer>
+      </blockquote>
+      <blockquote class="landing-quote">
+        <p class="landing-quote__stars" aria-label="5 stars">★★★★★</p>
+        <p>“Clean UI, clear scores, and the chat flow felt natural. We signed a lease two weeks later.”</p>
+        <footer>
+          <div class="landing-quote__face" aria-hidden="true">D</div>
+          <cite>Dev N.<span>Hyderabad</span></cite>
+        </footer>
+      </blockquote>
+      <blockquote class="landing-quote">
+        <p class="landing-quote__stars" aria-label="4 stars">★★★★☆</p>
+        <p>“Budget fit label is honest. I knew who was in my range before getting attached.”</p>
+        <footer>
+          <div class="landing-quote__face" aria-hidden="true">S</div>
+          <cite>Sana R.<span>Mumbai</span></cite>
+        </footer>
+      </blockquote>
+    </div>
+  </div>
+</section>
+
+<section class="landing-cta" aria-labelledby="cta-title">
+  <h2 id="cta-title">Ready to find your next roommate?</h2>
+  <p>Join NestLink—it takes a few minutes to set up, then your matches update as more people join your city.</p>
+  <a class="landing-btn landing-btn--primary" href="{{ url_for('signup') }}">Get started free</a>
+</section>
+
+<footer class="landing-footer">
+  <div class="landing-footer__brand">NestLink</div>
+  <p class="landing-footer__tag">Roommate matching for modern co-living</p>
+  <div class="landing-footer__links">
+    <a href="#top">Back to top</a>
+    <a href="{{ url_for('login') }}">Log in</a>
+    <a href="{{ url_for('signup') }}">Sign up</a>
+  </div>
+  <p class="landing-footer__copy">© 2026 NestLink. Illustrative testimonials. Always verify roommates and listings yourself.</p>
+</footer>
+
+<script>
+(function () {
+  var nav = document.querySelector(".landing-nav");
+  if (!nav) return;
+  function onScroll() {
+    nav.classList.toggle("is-scrolled", window.scrollY > 48);
+  }
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+})();
+</script>
+
+</body>
+</html>

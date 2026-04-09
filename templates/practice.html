@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+    <img src="button.jpeg" id="bulb">
+    <h1 id="abc"></h1>
+    
+    <button type="button" onclick="turnOn()">Turn On</button>
+    <button type="button" onclick="turnOff()">Turn Off</button>
+    <button type="button" onclick="document.getElementById('abc').innerHTML='Button has been clicked'">Change</button>
+    
+    <script>
+        function turnOn() {
+            document.getElementById('bulb').src = "bulbon.jpeg";
+        }
+        function turnOff() {
+            document.getElementById('bulb').src = "bulboff.jpeg";
+        }
+    </script>
+</body>
+</html>

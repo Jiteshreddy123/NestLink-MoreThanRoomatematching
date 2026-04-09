@@ -1,0 +1,15 @@
+<nav class="app-nav">
+  <a href="{{ url_for('home') }}"><b>NestLink</b></a>
+  <span class="app-nav-links">
+    <a href="{{ url_for('dashboard') }}">Dashboard</a>
+    <a href="{{ url_for('matches') }}">Auto Matches</a>
+    <a href="{{ url_for('manual_search') }}">Manual Search</a>
+    <a href="{{ url_for('connections') }}">Connections</a>
+    <a href="{{ url_for('messages_inbox') }}">Messages</a>
+    <a href="{{ url_for('account') }}">Account</a>
+  </span>
+  <span class="app-nav-user">
+    {{ active_user_name }}
+    · <a href="{{ url_for('logout') }}">Log out</a>
+  </span>
+</nav>

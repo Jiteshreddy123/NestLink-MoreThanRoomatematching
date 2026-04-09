@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Connections | NestLink</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    .page { max-width: 900px; margin: 0 auto; padding: 24px 18px 48px; }
+    .panel { background:#fff; border:1px solid #e2e8f0; border-radius:16px; padding:18px; margin-bottom:18px; }
+    .item { border:1px solid #e5e7eb; border-radius:12px; padding:14px; margin-top:12px; }
+    .meta { color:#64748b; font-size:14px; margin:6px 0; }
+    .actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+    .btn, button.btn { background:#2563eb; color:#fff; border:none; border-radius:8px; padding:10px 14px; text-decoration:none; font-weight:600; cursor:pointer; }
+    .btn.secondary { background:#0f766e; }
+  </style>
+</head>
+<body class="body-default">
+{% include 'includes/app_nav.html' %}
+<div class="page">
+  <h2>Connections</h2>
+
+  <div class="panel">
+    <h3>Pending incoming</h3>
+    {% for item in pending_incoming %}
+      <div class="item">
+        <strong>{{ item.requester_name }}</strong>
+        <p class="meta">Requested on {{ item.created_at }}</p>
+        <div class="actions">
+          <form method="post" action="{{ url_for('accept_connection', connection_id=item.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <button class="btn secondary" type="submit">Accept and share family details</button>
+          </form>
+        </div>
+      </div>
+    {% else %}
+      <p class="meta">No incoming requests yet.</p>
+    {% endfor %}
+  </div>
+
+  <div class="panel">
+    <h3>Pending outgoing</h3>
+    {% for item in pending_outgoing %}
+      <div class="item">
+        <strong>{{ item.recipient_name }}</strong>
+        <p class="meta">Sent on {{ item.created_at }}</p>
+      </div>
+    {% else %}
+      <p class="meta">No outgoing requests right now.</p>
+    {% endfor %}
+  </div>
+
+  <div class="panel">
+    <h3>Accepted connections</h3>
+    {% for item in accepted_connections %}
+      <div class="item">
+        <strong>{{ item.partner_name }}</strong>
+        <p class="meta">Connected on {{ item.responded_at if item.responded_at else item.created_at }}</p>
+        <div class="actions">
+          <a class="btn" href="{{ url_for('room_dashboard', room_id=item.room_id) }}">Open shared room dashboard</a>
+          <a class="btn secondary" href="{{ url_for('connection_detail', connection_id=item.id) }}">View connection details</a>
+        </div>
+      </div>
+    {% else %}
+      <p class="meta">No accepted connections yet.</p>
+    {% endfor %}
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Shared Room | NestLink</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    .room-page { max-width: 1180px; margin: 0 auto; padding: 24px 18px 54px; }
+    .room-hero {
+      background: linear-gradient(135deg, #0f172a, #1d4ed8 52%, #0f766e);
+      color: #fff;
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 20px 48px rgba(15, 23, 42, 0.2);
+    }
+    .room-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 18px;
+      margin-top: 18px;
+      align-items: start;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+    .section-title { margin: 0 0 6px; font-size: 1.05rem; color: #0f172a; }
+    .section-note { margin: 0 0 16px; color: #64748b; font-size: 14px; }
+    .status-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-weight: 700;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+    .status-chip.sleeping { background: #ede9fe; color: #6d28d9; }
+    .status-chip.busy { background: #fee2e2; color: #b91c1c; }
+    .mini-form, .composer, .task-form {
+      display: grid;
+      gap: 10px;
+    }
+    .mini-form input, .mini-form select, .composer textarea, .task-form input, .task-form select, .note-modal textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font: inherit;
+      box-sizing: border-box;
+      resize: vertical;
+    }
+    .mini-form button, .composer button, .task-form button, .small-btn, .note-modal button {
+      border: none;
+      border-radius: 10px;
+      background: #2563eb;
+      color: #fff;
+      font-weight: 700;
+      padding: 11px 14px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .small-btn.secondary { background: #0f766e; }
+    .small-btn.ghost { background: #e2e8f0; color: #0f172a; }
+    .chat-thread {
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      min-height: 360px;
+      max-height: 520px;
+      overflow-y: auto;
+      padding: 14px;
+      background: #f8fafc;
+    }
+    .chat-bubble {
+      max-width: 88%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      margin-bottom: 10px;
+      background: #fff;
+      color: #0f172a;
+      border: 1px solid #e2e8f0;
+    }
+    .chat-bubble.mine {
+      margin-left: auto;
+      background: #dbeafe;
+      border-color: #bfdbfe;
+    }
+    .bubble-meta {
+      display: block;
+      margin-top: 6px;
+      font-size: 11px;
+      color: #64748b;
+    }
+    .expense-item, .task-item, .note-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 12px;
+      background: #fff;
+    }
+    .balance-banner {
+      border-radius: 14px;
+      padding: 14px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      margin-bottom: 16px;
+    }
+    .balance-banner.unsettled {
+      background: #fff7ed;
+      border-color: #fdba74;
+    }
+    .task-item.completed {
+      background: #f8fafc;
+      color: #64748b;
+    }
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 18px;
+    }
+    .floating-note-btn {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      border: none;
+      border-radius: 999px;
+      padding: 14px 18px;
+      background: #f59e0b;
+      color: #111827;
+      font-weight: 800;
+      box-shadow: 0 18px 36px rgba(245, 158, 11, 0.35);
+      cursor: pointer;
+    }
+    .note-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .note-modal-backdrop.open { display: flex; }
+    .note-modal {
+      width: min(560px, 100%);
+      background: #fff;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 24px 56px rgba(15, 23, 42, 0.28);
+    }
+    .flash-list { margin-bottom: 16px; }
+    .flash {
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+    .flash.success { background: #dcfce7; color: #166534; }
+    .flash.error { background: #fee2e2; color: #991b1b; }
+    @media (max-width: 920px) {
+      .room-grid, .bottom-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body class="body-default">
+{% include 'includes/app_nav.html' %}
+
+<main class="room-page">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-list">
+        {% for category, message in messages %}
+          <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <section class="room-hero">
+    <p style="margin:0 0 8px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;">Shared Room Dashboard</p>
+    <h1 style="margin:0 0 10px;font-size:2rem;">You and {{ partner.name }}</h1>
+    <p style="margin:0;max-width:70ch;line-height:1.6;">Use this shared workspace to coordinate day-to-day living: chat, split bills, track chores, and keep a simple read on each other’s availability.</p>
+
+    <div class="status-row">
+      {% set my_status = statuses[current_user_id] %}
+      {% set partner_status = statuses[partner.user_id] %}
+      <div style="background:rgba(255,255,255,.12);padding:14px;border-radius:16px;">
+        <strong>{{ active_user_name }}</strong><br>
+        {% set my_class = my_status.status|lower %}
+        <span class="status-chip {{ my_class if my_class in ['sleeping', 'busy'] else '' }}">{{ my_status.status }}</span>
+      </div>
+      <div style="background:rgba(255,255,255,.12);padding:14px;border-radius:16px;">
+        <strong>{{ partner.name }}</strong><br>
+        {% set partner_class = partner_status.status|lower %}
+        <span class="status-chip {{ partner_class if partner_class in ['sleeping', 'busy'] else '' }}">{{ partner_status.status }}</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="room-grid">
+    <div class="card" id="room-chat">
+      <h2 class="section-title">Room Chat</h2>
+      <p class="section-note">Simple polling keeps the conversation fresh for the live demo.</p>
+      <div class="chat-thread" id="chat-thread">
+        {% for msg in room_messages %}
+          <div class="chat-bubble {% if msg.sender_id == current_user_id %}mine{% endif %}">
+            <strong>{{ 'You' if msg.sender_id == current_user_id else msg.sender_name }}</strong><br>
+            {{ msg.message }}
+            <span class="bubble-meta">{{ msg.timestamp }}</span>
+          </div>
+        {% else %}
+          <p style="margin:0;color:#64748b;">No room messages yet. Start the conversation.</p>
+        {% endfor %}
+      </div>
+      <form class="composer" method="post" action="{{ url_for('send_room_message', room_id=room.id) }}" style="margin-top:14px;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <textarea name="message" rows="3" maxlength="4000" required placeholder="Message your roommate..."></textarea>
+        <button type="submit">Send message</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">Bills & Balance</h2>
+      <p class="section-note">Every expense is split equally between the two roommates.</p>
+      <div class="balance-banner {% if not balance.is_settled %}unsettled{% endif %}" id="balance-panel">
+        <strong>{{ balance.settlement_text }}</strong>
+        <p style="margin:8px 0 0;color:#475569;">Total spent: Rs {{ '%.2f'|format(balance.total) }} | Share each: Rs {{ '%.2f'|format(balance.share_per_person) }}</p>
+        {% if not balance.is_settled %}
+          <p style="margin:10px 0 0;"><button type="button" class="small-btn ghost" onclick="prefillSettleUp()">Settle up</button></p>
+        {% endif %}
+      </div>
+
+      <form class="mini-form" method="post" action="{{ url_for('add_room_expense', room_id=room.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <input type="text" name="title" id="expense-title" maxlength="160" required placeholder="Expense title (Rent, Groceries, Wi-Fi)" />
+        <input type="number" name="amount" id="expense-amount" min="0.01" max="999999" step="0.01" required placeholder="Amount" />
+        <select name="paid_by" required>
+          <option value="{{ current_user_id }}">{{ active_user_name }} paid</option>
+          <option value="{{ partner.user_id }}">{{ partner.name }} paid</option>
+        </select>
+        <button type="submit">Add expense</button>
+      </form>
+
+      <div id="expense-list">
+        {% for expense in expenses %}
+          <div class="expense-item">
+            <strong>{{ expense.title }}</strong>
+            <p style="margin:6px 0 0;color:#475569;">Rs {{ '%.2f'|format(expense.amount) }} paid by {{ expense.paid_by_name }}</p>
+            <p style="margin:6px 0 0;color:#64748b;font-size:13px;">{{ expense.created_at }}</p>
+          </div>
+        {% else %}
+          <p style="color:#64748b;">No shared expenses yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="bottom-grid">
+    <div class="card" id="room-tasks">
+      <h2 class="section-title">Task Sharing</h2>
+      <p class="section-note">Add chores, assign them, and mark them complete.</p>
+      <form class="task-form" method="post" action="{{ url_for('add_room_task', room_id=room.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <input type="text" name="task" maxlength="255" required placeholder="Add a chore or shared task" />
+        <select name="assigned_to" required>
+          <option value="{{ current_user_id }}">Assign to {{ active_user_name }}</option>
+          <option value="{{ partner.user_id }}">Assign to {{ partner.name }}</option>
+        </select>
+        <button type="submit">Add task</button>
+      </form>
+
+      {% for task in room_tasks %}
+        <div class="task-item {% if task.status == 'completed' %}completed{% endif %}">
+          <strong>{{ task.task }}</strong>
+          <p style="margin:6px 0 0;">Assigned to {{ task.assigned_to_name }} | Status: {{ task.status|title }}</p>
+          {% if task.status != 'completed' %}
+            <form method="post" action="{{ url_for('complete_room_task', room_id=room.id, task_id=task.id) }}" style="margin-top:10px;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <button class="small-btn secondary" type="submit">Mark completed</button>
+            </form>
+          {% endif %}
+        </div>
+      {% else %}
+        <p style="color:#64748b;">No tasks yet.</p>
+      {% endfor %}
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">Roommate Info & Status</h2>
+      <p class="section-note">Quick profile context plus a lightweight availability indicator.</p>
+      <div class="expense-item">
+        <strong>{{ partner.name }}</strong>
+        <p style="margin:6px 0 0;color:#475569;">{{ partner.profession if partner.profession else 'Profession not specified' }}</p>
+        <p style="margin:6px 0 0;color:#475569;">{{ partner.city }} | Budget Rs {{ partner.budget }}</p>
+        <p style="margin:6px 0 0;color:#475569;">Sleep {{ partner.sleep_time }} | Cleanliness {{ partner.cleanliness }}</p>
+        <p style="margin:6px 0 0;color:#475569;">Food {{ partner.food_preference if partner.food_preference else 'Not specified' }} | Work {{ partner.work_mode if partner.work_mode else 'Not specified' }}</p>
+      </div>
+
+      <form class="mini-form" method="post" action="{{ url_for('update_room_status', room_id=room.id) }}" style="margin-top:14px;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <select name="status" required>
+          <option value="Available" {% if statuses[current_user_id].status == 'Available' %}selected{% endif %}>Available</option>
+          <option value="Sleeping" {% if statuses[current_user_id].status == 'Sleeping' %}selected{% endif %}>Sleeping</option>
+          <option value="Busy" {% if statuses[current_user_id].status == 'Busy' %}selected{% endif %}>Busy</option>
+        </select>
+        <button type="submit">Update my status</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="private-notes" style="margin-top:18px;"></section>
+</main>
+
+<button type="button" class="floating-note-btn" onclick="toggleNotes(true)">Private Note</button>
+
+<div class="note-modal-backdrop" id="note-backdrop">
+  <div class="note-modal">
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;">
+      <div>
+        <h2 style="margin:0;">Private notes about {{ partner.name }}</h2>
+        <p style="margin:6px 0 0;color:#64748b;">These notes are only visible to you. They are never exposed to your roommate.</p>
+      </div>
+      <button type="button" class="small-btn ghost" onclick="toggleNotes(false)">Close</button>
+    </div>
+
+    <form method="post" action="{{ url_for('add_private_note', room_id=room.id) }}" style="margin-top:16px;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <input type="hidden" name="target_user_id" value="{{ partner.user_id }}" />
+      <textarea name="note" rows="7" maxlength="10000" required placeholder="Write anything you want to remember privately about living together..."></textarea>
+      <div style="margin-top:12px;display:flex;justify-content:flex-end;">
+        <button type="submit">Save private note</button>
+      </div>
+    </form>
+
+    <div style="margin-top:16px;">
+      {% for note in private_notes %}
+        <div class="note-item">
+          <strong>Saved for yourself</strong>
+          <p style="margin:8px 0 0;white-space:pre-wrap;">{{ note.note }}</p>
+          <p style="margin:8px 0 0;color:#64748b;font-size:13px;">{{ note.created_at }}</p>
+        </div>
+      {% else %}
+        <p style="color:#64748b;">No private notes yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<script>
+  const roomId = {{ room.id }};
+  const currentUserId = {{ current_user_id }};
+  const chatThread = document.getElementById("chat-thread");
+  const expenseList = document.getElementById("expense-list");
+  const balancePanel = document.getElementById("balance-panel");
+
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function toggleNotes(open) {
+    document.getElementById("note-backdrop").classList.toggle("open", open);
+  }
+
+  function prefillSettleUp() {
+    const title = document.getElementById("expense-title");
+    const amount = document.getElementById("expense-amount");
+    if (title) title.value = "Settle Up";
+    if (amount && !amount.value) amount.value = "{{ '%.2f'|format(balance.settle_up_amount) }}";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function refreshMessages() {
+    const response = await fetch("{{ url_for('room_messages', room_id=room.id) }}", { headers: { "X-Requested-With": "fetch" }});
+    if (!response.ok) return;
+    const data = await response.json();
+    if (!data.messages) return;
+    if (!data.messages.length) {
+      chatThread.innerHTML = '<p style="margin:0;color:#64748b;">No room messages yet. Start the conversation.</p>';
+      return;
+    }
+    chatThread.innerHTML = data.messages.map((msg) => `
+      <div class="chat-bubble ${msg.sender_id === currentUserId ? 'mine' : ''}">
+        <strong>${msg.sender_id === currentUserId ? 'You' : escapeHtml(msg.sender_name)}</strong><br>
+        ${escapeHtml(msg.message)}
+        <span class="bubble-meta">${escapeHtml(msg.timestamp)}</span>
+      </div>
+    `).join("");
+    chatThread.scrollTop = chatThread.scrollHeight;
+  }
+
+  async function refreshExpenses() {
+    const response = await fetch("{{ url_for('room_expenses', room_id=room.id) }}", { headers: { "X-Requested-With": "fetch" }});
+    if (!response.ok) return;
+    const data = await response.json();
+    if (data.balance) {
+      balancePanel.classList.toggle("unsettled", !data.balance.is_settled);
+      balancePanel.innerHTML = `
+        <strong>${escapeHtml(data.balance.settlement_text)}</strong>
+        <p style="margin:8px 0 0;color:#475569;">Total spent: Rs ${Number(data.balance.total).toFixed(2)} | Share each: Rs ${Number(data.balance.share_per_person).toFixed(2)}</p>
+        ${data.balance.is_settled ? '' : '<p style="margin:10px 0 0;"><button type="button" class="small-btn ghost" onclick="prefillSettleUp()">Settle up</button></p>'}
+      `;
+    }
+    if (!data.expenses || !data.expenses.length) {
+      expenseList.innerHTML = '<p style="color:#64748b;">No shared expenses yet.</p>';
+      return;
+    }
+    expenseList.innerHTML = data.expenses.map((expense) => `
+      <div class="expense-item">
+        <strong>${escapeHtml(expense.title)}</strong>
+        <p style="margin:6px 0 0;color:#475569;">Rs ${Number(expense.amount).toFixed(2)} paid by ${escapeHtml(expense.paid_by_name)}</p>
+        <p style="margin:6px 0 0;color:#64748b;font-size:13px;">${escapeHtml(expense.created_at)}</p>
+      </div>
+    `).join("");
+  }
+
+  setInterval(() => {
+    refreshMessages().catch(() => {});
+    refreshExpenses().catch(() => {});
+  }, 5000);
+</script>
+</body>
+</html>

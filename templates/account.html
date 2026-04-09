@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Account | NestLink</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    .page { max-width: 520px; margin: 0 auto; padding: 32px 24px 60px; }
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 14px rgba(0,0,0,.06);
+      border: 1px solid #e5e7eb;
+    }
+    .card h3 { margin: 0 0 16px; font-size: 18px; }
+    .muted { color: #64748b; font-size: 14px; margin: 4px 0 16px; }
+    label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 6px; }
+    input[type="text"], input[type="email"], input[type="password"] {
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      margin-bottom: 14px;
+    }
+    .btn {
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-danger { background: #dc2626; color: #fff; text-decoration: none; display: inline-block; }
+    .links a { display: block; margin: 8px 0; color: #2563eb; font-weight: 600; }
+    .flash { padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; }
+    .flash.success { background: #dcfce7; color: #166534; }
+    .flash.error { background: #fee2e2; color: #991b1b; }
+    hr { border: none; border-top: 1px solid #e5e7eb; margin: 20px 0; }
+  </style>
+</head>
+<body class="body-default">
+{% include 'includes/app_nav.html' %}
+
+<div class="page">
+  <h2>Your account</h2>
+  <p class="muted">Manage your NestLink settings. Roommate lifestyle details are under “Roommate preferences.”</p>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <div class="card">
+    <h3>Profile</h3>
+    <p class="muted">Email (login) · {{ user_email }}</p>
+    <form method="post" action="{{ url_for('account') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <input type="hidden" name="action" value="update_name" />
+      <label for="display_name">Display name</label>
+      <input type="text" id="display_name" name="display_name" value="{{ user_name }}" required maxlength="120" />
+      <button type="submit" class="btn btn-primary">Save name</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3>Change password</h3>
+    <form method="post" action="{{ url_for('account') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <input type="hidden" name="action" value="change_password" />
+      <label for="current_password">Current password</label>
+      <input type="password" id="current_password" name="current_password" autocomplete="current-password" />
+      <label for="new_password">New password</label>
+      <input type="password" id="new_password" name="new_password" autocomplete="new-password" minlength="8" />
+      <label for="confirm_password">Confirm new password</label>
+      <input type="password" id="confirm_password" name="confirm_password" autocomplete="new-password" minlength="8" />
+      <button type="submit" class="btn btn-primary">Update password</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3>Shortcuts</h3>
+    <div class="links">
+      <a href="{{ url_for('profile_page') }}">Roommate preferences (age, city, budget, habits)</a>
+      <a href="{{ url_for('messages_inbox') }}">Messages</a>
+      <a href="{{ url_for('matches') }}">Find roommates</a>
+      <a href="{{ url_for('feedback') }}">Send feedback</a>
+    </div>
+    <hr />
+    <a class="btn btn-danger" href="{{ url_for('logout') }}">Log out</a>
+  </div>
+</div>
+</body>
+</html>

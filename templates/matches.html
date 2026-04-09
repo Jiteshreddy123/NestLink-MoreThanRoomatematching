@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Your Matches | NestLink</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    .page { max-width: 640px; margin: 0 auto; padding: 24px 20px 48px; }
+    .card{
+      background:white;
+      padding:18px;
+      border-radius:12px;
+      margin-bottom:14px;
+      box-shadow:0 4px 14px rgba(0,0,0,.06);
+      border: 1px solid #e5e7eb;
+    }
+    .score{
+      font-weight:bold;
+      color:#2563eb;
+    }
+    .hint{
+      color:#64748b;
+      font-size:14px;
+      margin-bottom:20px;
+    }
+    .actions { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .actions a.msg {
+      display: inline-block;
+      padding: 10px 18px;
+      background: #2563eb;
+      color: #fff !important;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .actions a.msg:hover { background: #1d4ed8; }
+    .card.best-match {
+      border-color: #2563eb;
+      box-shadow: 0 12px 28px rgba(37, 99, 235, 0.16);
+      background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
+    }
+    .best-match-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      margin-left: 8px;
+    }
+  </style>
+</head>
+<body class="body-default">
+{% include 'includes/app_nav.html' %}
+
+<div class="page">
+
+<h2>Matched Users</h2>
+<p class="hint">Showing people in <strong>{{ match_city }}</strong> (same city, case-insensitive). {{ budget_filter_note }}</p>
+
+{% for m in matches %}
+  <div class="card {% if loop.first %}best-match{% endif %}">
+    <h3 style="margin-top:0;">
+      {{ m.name }}
+      {% if loop.first %}
+        <span class="best-match-badge">Best match</span>
+      {% endif %}
+      {% if m.verified %}
+        <span style="font-size:12px;background:#dcfce7;color:#166534;padding:4px 8px;border-radius:999px;vertical-align:middle;">Verified</span>
+      {% endif %}
+    </h3>
+    <p>Age: {{ m.age }}</p>
+    <p>City: {{ m.city }}</p>
+    <p>Budget: ₹{{ m.budget }}</p>
+    <p>Sleep: {{ m.sleep }}</p>
+    <p>Cleanliness: {{ m.cleanliness }}</p>
+    <p>Work mode: {{ m.work_mode if m.work_mode else 'Not specified' }}</p>
+    <p>Smoking: {{ m.smoking if m.smoking else 'Not specified' }} · Pets: {{ m.pets if m.pets else 'Not specified' }}</p>
+    <p class="score">Lifestyle match: {{ m.score }}%</p>
+    <p style="font-size:14px;color:#64748b;margin:6px 0 0;">{{ m.budget_fit }}</p>
+    {% if m.why %}
+      <p style="font-size:14px;color:#475569;margin:10px 0 0;">Why this match: {{ m.why|join(', ') }}</p>
+    {% endif %}
+    <div class="actions">
+      <a class="msg" href="{{ url_for('chat_thread', partner_id=m.partner_id) }}">Message {{ ((m.name or '').split() or ['them'])[0] }}</a>
+      {% if m.connection_status == 'connected' %}
+        <a class="msg" href="{{ url_for('connections') }}" style="background:#0f766e;">View connection</a>
+      {% elif m.connection_status == 'outgoing' %}
+        <span style="font-size:14px;color:#475569;font-weight:600;">Connection request sent</span>
+      {% elif m.connection_status == 'incoming' %}
+        <form method="post" action="{{ url_for('send_connection_request', partner_id=m.partner_id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <button type="submit" style="padding:10px 18px;border:none;border-radius:8px;background:#047857;color:#fff;font-weight:600;cursor:pointer;">Accept connection</button>
+        </form>
+      {% else %}
+        <form method="post" action="{{ url_for('send_connection_request', partner_id=m.partner_id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <button type="submit" style="padding:10px 18px;border:none;border-radius:8px;background:#0f766e;color:#fff;font-weight:600;cursor:pointer;">Connect families</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+{% else %}
+  <p>No matches right now. Try another city, widen your budget in preferences, or check back as more people join.</p>
+{% endfor %}
+
+<p style="margin-top:28px;"><a href="{{ url_for('dashboard') }}">← Dashboard</a> · <a href="{{ url_for('messages_inbox') }}">Messages</a></p>
+
+</div>
+</body>
+</html>

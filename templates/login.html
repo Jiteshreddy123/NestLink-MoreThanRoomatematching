@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Login | RoomMatch</title>
+
+  <link rel="stylesheet" href="{{url_for('static', filename='style.css') }}">
+
+  <style>
+    body.body-login {
+      background: linear-gradient(135deg,#2563eb,#0ea5e9);
+      display:flex;
+      min-height:100vh;
+      align-items:center;
+      justify-content:center;
+      font-family:system-ui;
+    }
+
+    .auth-box{
+      width:100%;
+      max-width:420px;
+      background:#fff;
+      padding:36px;
+      border-radius:18px;
+      box-shadow:0 25px 60px rgba(0,0,0,.25);
+    }
+
+    .tabs{
+      display:flex;
+      background:#eef2ff;
+      border-radius:999px;
+      padding:4px;
+      margin-bottom:24px;
+    }
+
+    .tab{
+      flex:1;
+      text-align:center;
+      padding:8px;
+      font-weight:600;
+      cursor:pointer;
+      border-radius:999px;
+      color:#555;
+    }
+
+    .tab.active{
+      background:#2563eb;
+      color:#fff;
+    }
+
+    .input-group{
+      margin-bottom:14px;
+    }
+
+    label{
+      font-size:13px;
+      font-weight:600;
+    }
+
+    input{
+      width:100%;
+      padding:10px;
+      border-radius:8px;
+      border:1px solid #ddd;
+      margin-top:4px;
+    }
+
+    input:focus{
+      outline:none;
+      border-color:#2563eb;
+      box-shadow:0 0 0 3px rgba(37,99,235,.2);
+    }
+
+    button{
+      width:100%;
+      padding:11px;
+      border:none;
+      border-radius:999px;
+      background:#2563eb;
+      color:white;
+      font-weight:600;
+      cursor:pointer;
+      margin-top:10px;
+    }
+
+    button:hover{
+      background:#1e40af;
+    }
+
+    .hidden{
+      display:none;
+    }
+
+    h2{
+      text-align:center;
+      margin-bottom:18px;
+    }
+  </style>
+
+</head>
+
+<body class="body-login">
+
+<div class="auth-box">
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <p style="padding:10px 14px;border-radius:8px;margin-bottom:16px;{% if category == 'success' %}background:#dcfce7;color:#166534;{% else %}background:#fee2e2;color:#991b1b;{% endif %}">{{ message }}</p>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <!-- Tabs -->
+
+  <div class="tabs">
+    <div class="tab active" id="tab-login">Login</div>
+    <div class="tab" id="tab-signup">Sign Up</div>
+  </div>
+
+  <!-- LOGIN -->
+
+  <form id="login-form" action="{{ url_for('login') }}" method="POST">
+    <h2>Welcome Back</h2>
+
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+<div class="input-group">
+  <label>Email</label>
+  <input type="email" name="email" required>
+</div>
+
+<div class="input-group">
+  <label>Password</label>
+  <input type="password" name="password" required>
+</div>
+
+<button type="submit">Login</button>
+
+
+  </form>
+
+  <!-- SIGNUP -->
+
+  <form id="signup-form" class="hidden" action="{{ url_for('register') }}" method="POST">
+    <h2>Create Account</h2>
+
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+<div class="input-group">
+  <label>Full Name</label>
+  <input type="text" name="name" required>
+</div>
+
+<div class="input-group">
+  <label>Email</label>
+  <input type="email" name="email" required>
+</div>
+
+<div class="input-group">
+  <label>Password</label>
+  <input type="password" name="password" required minlength="8" maxlength="256" autocomplete="new-password">
+  <small style="display:block;margin-top:4px;color:#64748b;font-size:12px;">At least 8 characters.</small>
+</div>
+
+<button type="submit">Create Account</button>
+  </form>
+
+</div>
+
+<script>
+const loginTab = document.getElementById("tab-login");
+const signupTab = document.getElementById("tab-signup");
+
+const loginForm = document.getElementById("login-form");
+const signupForm = document.getElementById("signup-form");
+
+loginTab.onclick = () => {
+  loginTab.classList.add("active");
+  signupTab.classList.remove("active");
+
+  loginForm.classList.remove("hidden");
+  signupForm.classList.add("hidden");
+};
+
+signupTab.onclick = () => {
+  signupTab.classList.add("active");
+  loginTab.classList.remove("active");
+
+  signupForm.classList.remove("hidden");
+  loginForm.classList.add("hidden");
+};
+</script>
+
+</body>
+</html>
